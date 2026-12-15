@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-7119
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.framingcrewcoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-7119")
+  (:iri-base "https://itonami.cloud/ns/framing-crew-coordination#")
+
+  (class :framing-crew-coordination/WorkOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:framing-crew-coordination/DomainGovernedArtifact])
+    (:primary-key :framing-crew-coordination/entityId)
+    (:required [:framing-crew-coordination/entityId :framing-crew-coordination/orderCode :framing-crew-coordination/siteAddress :framing-crew-coordination/scheduledStart :framing-crew-coordination/scheduledEnd :framing-crew-coordination/status :framing-crew-coordination/crewSize])
+    (:invariant "Every actor transition must pass through the governor gate before reaching :commit; :hold is terminal unless :hard? is false.")
+    (:meaning "Core state-graph actor orchestrating the itonami lifecycle: intake → advise → govern → decide → commit, with escalation and hold branches."))
+
+  (class :framing-crew-coordination/MaterialSupplyRun
+    (:extends [:kotoba/Resource])
+    (:implements [:framing-crew-coordination/DomainGovernedArtifact])
+    (:primary-key :framing-crew-coordination/entityId)
+    (:required [:framing-crew-coordination/entityId :framing-crew-coordination/runCode :framing-crew-coordination/vendorName :framing-crew-coordination/totalCost :framing-crew-coordination/deliveryDate :framing-crew-coordination/isDelivered :framing-crew-coordination/itemCount])
+    (:invariant "The advisor must produce a recommendation with confidence score before the governor evaluates; no decision may bypass the advisor.")
+    (:meaning "Advisory actor that evaluates work order feasibility, material availability, and crew capacity before the governor step."))
+
+  (class :framing-crew-coordination/SafetyRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:framing-crew-coordination/DomainGovernedArtifact])
+    (:primary-key :framing-crew-coordination/entityId)
+    (:required [:framing-crew-coordination/entityId :framing-crew-coordination/recordCode :framing-crew-coordination/inspectionType :framing-crew-coordination/inspectorName :framing-crew-coordination/inspectionDate :framing-crew-coordination/isCompliant :framing-crew-coordination/hazardCount])
+    (:invariant "The governor operates independently of the advisor and actor; it may override any :ok? decision to :escalate or :hold.")
+    (:meaning "Independent governance actor that gates actions through policy checks, safety compliance, and resource constraints."))
+
+  (class :framing-crew-coordination/CrewMember
+    (:extends [:kotoba/Resource])
+    (:implements [:framing-crew-coordination/DomainGovernedArtifact])
+    (:primary-key :framing-crew-coordination/entityId)
+    (:required [:framing-crew-coordination/entityId :framing-crew-coordination/memberName :framing-crew-coordination/role :framing-crew-coordination/certificationLevel :framing-crew-coordination/hireDate :framing-crew-coordination/isActive])
+    (:invariant "All state mutations must be append-only to the audit ledger; no record may be silently overwritten.")
+    (:meaning "Persistent state store for work orders, supply runs, safety records, and audit ledger entries."))
+
+  (class :framing-crew-coordination/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:framing-crew-coordination/DomainGovernedArtifact])
+    (:primary-key :framing-crew-coordination/entityId)
+    (:required [:framing-crew-coordination/entityId :framing-crew-coordination/decisionCode :framing-crew-coordination/decisionState :framing-crew-coordination/governorTimestamp :framing-crew-coordination/isApproved :framing-crew-coordination/confidenceScore :framing-crew-coordination/requiresHumanReview])
+    (:invariant "Every supply run and work order must pass physics-spec validation before dispatch; failed validations block the :decide step.")
+    (:meaning "Physics simulation specification (physics.edn) used by the robotics process solvers to validate structural and logistical constraints."))
+
+  (class :framing-crew-coordination/JobSite
+    (:extends [:kotoba/Resource])
+    (:implements [:framing-crew-coordination/DomainGovernedArtifact])
+    (:primary-key :framing-crew-coordination/entityId)
+    (:required [:framing-crew-coordination/entityId :framing-crew-coordination/siteCode :framing-crew-coordination/siteName :framing-crew-coordination/address :framing-crew-coordination/squareFootage :framing-crew-coordination/phase :framing-crew-coordination/isActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A physical building-frame construction site where work orders are executed and materials are delivered."))
+
+  (relation :framing-crew-coordination/workOrderAssignedToSite
+    (:from :framing-crew-coordination/WorkOrder)
+    (:to :framing-crew-coordination/JobSite)
+    (:foreign-key :framing-crew-coordination/entityId))
+
+  (relation :framing-crew-coordination/supplyRunDeliveredToSite
+    (:from :framing-crew-coordination/MaterialSupplyRun)
+    (:to :framing-crew-coordination/JobSite)
+    (:foreign-key :framing-crew-coordination/entityId))
+
+  (relation :framing-crew-coordination/safetyRecordForWorkOrder
+    (:from :framing-crew-coordination/SafetyRecord)
+    (:to :framing-crew-coordination/WorkOrder)
+    (:foreign-key :framing-crew-coordination/entityId))
+
+  (relation :framing-crew-coordination/crewMemberAssignedToWorkOrder
+    (:from :framing-crew-coordination/CrewMember)
+    (:to :framing-crew-coordination/WorkOrder)
+    (:foreign-key :framing-crew-coordination/entityId))
+
+  (relation :framing-crew-coordination/governorDecisionGatesWorkOrder
+    (:from :framing-crew-coordination/GovernorDecision)
+    (:to :framing-crew-coordination/WorkOrder)
+    (:foreign-key :framing-crew-coordination/entityId))
+
+  (action :framing-crew-coordination/create-work-order
+    (:target :framing-crew-coordination/WorkOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new job-site work order for the framing crew, assigning scope, schedule, and site."))
+
+  (action :framing-crew-coordination/dispatch-supply-run
+    (:target :framing-crew-coordination/MaterialSupplyRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate a materials logistics run to a job site, selecting vendor and scheduling delivery."))
+
+  (action :framing-crew-coordination/log-safety-inspection
+    (:target :framing-crew-coordination/SafetyRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a safety inspection or incident for a work order, capturing compliance status and hazards."))
+
+  (action :framing-crew-coordination/approve-governor-decision
+    (:target :framing-crew-coordination/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Human-in-the-loop approval of a governor decision that requires escalation review."))
+
+  (action :framing-crew-coordination/assign-crew-to-work-order
+    (:target :framing-crew-coordination/CrewMember)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assign a crew member to an active work order based on role and certification requirements."))
+
+)
