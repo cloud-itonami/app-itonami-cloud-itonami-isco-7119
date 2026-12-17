@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { JobSite } from './JobSite.js';
+import type { Isco7119SchemeEntry } from './Isco7119SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,27 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace MaterialSupplyRun {
+export namespace Isco7119Receipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deliveryDate'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDelivered'
-    | 'itemCount'
-    | 'runCode'
-    | 'totalCost'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'vendorName';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly siteSupplyRuns: JobSite.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isco7119SchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -45,21 +52,9 @@ export namespace MaterialSupplyRun {
     /**
      *   property status: active
      *
-     *   display name: 'DeliveryDate'
-     */
-    readonly deliveryDate: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -75,27 +70,39 @@ export namespace MaterialSupplyRun {
     /**
      *   property status: active
      *
-     *   display name: 'IsDelivered'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isDelivered: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ItemCount'
+     *   display name: 'ReceiptId'
      */
-    readonly itemCount: $PropType['integer'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'RunCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly runCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalCost'
+     *   display name: 'RootCid'
      */
-    readonly totalCost: $PropType['double'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,41 +118,41 @@ export namespace MaterialSupplyRun {
     /**
      *   property status: active
      *
-     *   display name: 'VendorName'
+     *   display name: 'VerifiedAt'
      */
-    readonly vendorName: $PropType['string'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<MaterialSupplyRun, MaterialSupplyRun.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco7119Receipt, Isco7119Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof MaterialSupplyRun.Props = keyof MaterialSupplyRun.Props,
-  > = $Osdk.Instance<MaterialSupplyRun, OPTIONS, K>;
+    K extends keyof Isco7119Receipt.Props = keyof Isco7119Receipt.Props,
+  > = $Osdk.Instance<Isco7119Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof MaterialSupplyRun.Props = keyof MaterialSupplyRun.Props,
+    K extends keyof Isco7119Receipt.Props = keyof Isco7119Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface MaterialSupplyRun extends $ObjectTypeDefinition {
+export interface Isco7119Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'MaterialSupplyRun';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco7119Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: MaterialSupplyRun.ObjectSet;
-    props: MaterialSupplyRun.Props;
-    linksType: MaterialSupplyRun.Links;
-    strictProps: MaterialSupplyRun.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'MaterialSupplyRun';
-    description: 'A logistics run to procure and deliver building-frame materials to a job site, tracked from order placement through delivery.';
-    displayName: 'Material Supply Run';
+    objectSet: Isco7119Receipt.ObjectSet;
+    props: Isco7119Receipt.Props;
+    linksType: Isco7119Receipt.Links;
+    strictProps: Isco7119Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco7119Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-7119.';
+    displayName: 'ISCO-7119 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,18 +160,24 @@ export interface MaterialSupplyRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      siteSupplyRuns: $ObjectMetadata.Link<JobSite, true>;
+      schemeEntry: $ObjectMetadata.Link<Isco7119SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -174,21 +187,9 @@ export interface MaterialSupplyRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeliveryDate'
-       */
-      deliveryDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,27 +205,39 @@ export interface MaterialSupplyRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDelivered'
+       *   display name: 'OntologyVerificationState'
        */
-      isDelivered: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ItemCount'
+       *   display name: 'ReceiptId'
        */
-      itemCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      runCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalCost'
+       *   display name: 'RootCid'
        */
-      totalCost: $PropertyDef<'double', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,25 +253,25 @@ export interface MaterialSupplyRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VendorName'
+       *   display name: 'VerifiedAt'
        */
-      vendorName: $PropertyDef<'string', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.MaterialSupplyRun';
+    rid: 'ri.Isco7119Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const MaterialSupplyRun = {
+export const Isco7119Receipt = {
   type: 'object',
-  apiName: 'MaterialSupplyRun',
+  apiName: 'Isco7119Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.MaterialSupplyRun',
+    rid: 'ri.Isco7119Receipt',
   },
-} satisfies MaterialSupplyRun & { internalDoNotUseMetadata: { rid: string } } as MaterialSupplyRun;
+} satisfies Isco7119Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco7119Receipt;
